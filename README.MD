@@ -9,17 +9,20 @@ No more custom SCADA
 ## Открытие клапанов
 params:
 + int8_t state: 0 - close, 1 - open
+
 opcodes:
 + 0x0001 - клапан V1 | openVacValve(1), closeVacValve(1)
 + 0x0002 - клапан V2 | openVacValve(2), closeVacValve(2)
 + 0x0003 - клапан V3 | openVacValve(3), closeVacValve(3)
 + 0x0004 - клапан V4 | openVacValve(4), closeVacValve(4)
+
 aliases:
 + openV1(), ... -> openVacValve(1), ...
 + closeV1(), ... -> closeVacValve(1), ...
 ## Включение насоса
 params:
 + int8_t state: 0 - stop, 1 - start
+
 opcodes:
 + 0x0101 - Форвакуум | startPumpForvacuum(), stopPumpForvacuum()
 + 0x0102 - ТМН | startPumpTurbo(), stopPumpTurbo()
@@ -30,10 +33,11 @@ params:
 + int16_t value:
 	+ если стоит 0 или 1 - угол поворота (- для поворота против часовой, если указана установка против часовой, то берется по модулю 360)
 	+ если установлен 2 - скорость вращения
+
 opcodes:
 + 0x0201 - солнечная передача | setSunAngle(N), rotateSunAt(N), spinSunForever(N) # static raise warning if spin sun forever
 + 0x0202 - лунная передача | setMoonAngle(N), rotateMoonAt(N), spinMoonForever(N)
-
+---
 opcodes:
 + 0x0203 - солнечная передача | stopSunSpin() # static raise warning because shouldnt spin forever
 + 0x0204 - лунная передача | stopMoonSpin()
@@ -41,13 +45,15 @@ opcodes:
 params:
 + int8_t gas: 0-2
 + int16_t value
+
 opcodes:
 + 0x0301 - установить расход газа | setMFCFlow(N1, N2)
+
 aliases:
 + setArFlow(N2) -> setMFCFlow(0, N2)
 + setN2Flow(N2) -> setMFCFlow(1, N2)
 + setO2Flow(N2) -> setMFCFlow(2, N2)
-
+---
 opcodes:
 + 0x0302 - открыть клапан в камеру | startMFC()
 + 0x0303 - закрыть клапан в камеру | stopMFC()
@@ -55,11 +61,13 @@ opcodes:
 params:
 + int8_t channel: 0-N
 + int16_t value
+
 opcodes:
 + 0x0401 - установить температуру нагревателя | setHeaterTemp(N1, N2)
-
+---
 params:
 + int8_t channel: 0-N
+
 opcodes:
 + 0x0402 - включить нагрев| startHeater(N1)
 + 0x0403 - выключить нагрев| stopHeater(N1)
@@ -71,48 +79,56 @@ opcodes:
 + 0x0504 - открыть V20 (внешний контур охлаждения)| openWaterValve20()
 + 0x0505 - выключить насос внешнего контура охлаждения | stopWaterPump()
 + 0x0506 - включить насос внешнего контура охлаждения | startWaterPump()
-
+---
 params:
 + int8_t valve: 0-6 (V21-27 соответственно)
+
 opcodes:
 + 0x0507 - закрыть кран охлаждения | closeWaterValve(N1)
 + 0x0508 - открыть кран охлаждения | openWaterValve(N1)
+
 aliases:
 + closeV21(), ... -> closeWaterValve(0), ...
 + openV21(), ... -> openWaterValve(0), ...
 ## ВЧ
 params:
 + int8_t generator: 0-2
+
 opcodes:
 + 0x0601 - выключить генератор | stopRFGenerator(N1)
 + 0x0602 - включить генератор | startRFGenerator(N1)
-
+---
 params:
 + int8_t generator: 0-2
 + int16_t power: 0-N
+
 opcodes:
 + 0x0603 - установить мощность генератор | setRFGeneratorPower(N1, N2)
-
+---
 params:
 + int8_t generator: 0-2
 + int16_t master: 0, 1
+
 opcodes:
 + 0x0604 - установить ведомость генератор | setRFGeneratorMaster(N1), setRFGeneratorSlave(N1)
-
+---
 params:
 + int8_t generator: 0-2
 + int16_t frequence: 0-65535
+
 opcodes:
 + 0x0605 - установить частоту ШИМ генератора | setRFGeneratorFreq(N1, N2)
-
+---
 params:
 + int8_t generator: 0-2
 + int16_t duty: 0-65535
+
 opcodes:
 + 0x0606 - установить скавжность ШИМ генератора | setRFGeneratorDuty(N1, N2)
-
+---
 params:
 + int8_t generator: 0-2
 + int16_t p0: 0-65535
+
 opcodes:
 + 0x0607 - установить мощность при низком ШИМ генератора | setRFGeneratorP0(N1, N2)
