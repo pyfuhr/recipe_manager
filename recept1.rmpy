@@ -1,0 +1,25 @@
+import time
+
+def pr(x, y):
+    print(x)
+    print(y)
+
+a = 4
+time.sleep(4)
+b = 5
+c = a + b
+pr(a, c) # logs (a, b)
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
