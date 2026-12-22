@@ -8,18 +8,28 @@ from PyQt6.QtCore import QModelIndex, QStringListModel, QThread, pyqtSignal, Qt
 
 from ssteper import StepRunner
 
+
 import sys
 sys.excepthook = sys.__excepthook__
 
 from time import sleep
+import queue
+from threading import Event
+
+import bcgen
 
 MainWindowUI, _ = uic.loadUiType("mainwindow.ui")
 
 class StepRunnerThread(QThread):
     ev = pyqtSignal(tuple)
-    def __init__(self, stepper:StepRunner):
+    def __init__(self, stepper:StepRunner, isStep=True):
         super().__init__()
+        self.isStep = isStep
         self.stepper = stepper
+        self.can_step = Event()
+
+    def add_to_queue(self, data):
+        self.in_queue.put(data)
 
     def run(self):
         self.stepper.start()
@@ -28,8 +38,13 @@ class StepRunnerThread(QThread):
                 self.ev.emit(event)
             sleep(0.5)
             self.stepper.step_done.wait()
-            print("step")
-            self.stepper.step()
+            if not self.isStep:
+                self.stepper.step()
+            else:
+                print("wait")
+                self.can_step.wait()
+                self.stepper.step()
+                self.can_step.clear()
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -45,6 +60,12 @@ class MainWindow(QMainWindow):
         self.ui.trvw_folder.clicked.connect(self.treeclicked)
 
         self.srt = None
+
+        self.ui.btn_step.clicked.connect(self.step)
+
+    def step(self):
+        if self.srt is not None:
+            self.srt.can_step.set()
 
     def openfolder(self, ):
         filename = QFileDialog.getExistingDirectory()
@@ -77,12 +98,23 @@ class MainWindow(QMainWindow):
             self.srt.ev.disconnect(self.srte)
         del self.srt
         code = "\n".join(it)
-        sr = StepRunner(code)
+        # dynamic function list generator
+        rm = {'__builtins__', '__cached__', '__doc__', '__file__', '__loader__', 
+            '__name__', '__package__', '__spec__', 'sp', 'su', 'warnings'}
+        funcs = set(dir(bcgen))-rm
+        exp = {}
+        for f in funcs:
+            exp[f] = bcgen.__dict__[f]
+        # end
+        sr = StepRunner(code, exp, ["snd_cmd"])
         self.srt = StepRunnerThread(sr)
         self.srt.ev.connect(self.srte)
         self.srt.start()
 
     def srte(self, o):
+        if o[0] == "hwc":
+            self.ui.te_log.insertPlainText("hwc| func:" + str(o[1]) + " return " + str(o[2]) + "\n")
+            self.ui.te_log.update()
         if o[0] == "output":
             self.ui.te_log.insertPlainText(o[1])
         if o[0] == "finished":

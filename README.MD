@@ -67,22 +67,54 @@ aliases:
 + setO2Flow(N2) -> setMFCFlow(2, N2)
 ---
 opcodes:
-+ 0x0302 - открыть клапан в камеру | startMFC()
-+ 0x0303 - закрыть клапан в камеру | stopMFC()
++ 0x0302 - закрыть клапан в камеру | stopMFC()
+---
+params:
++ int8_t mode (0 - сырые бананы, 1 - доли относитель общего потока, 2 - доли относительно далвения, 3 - контроль по АОГ) __TODO__
+
+opcodes:
++ 0x0303 - открыть клапан в камеру | startMFC(mode)
+---
+params:
++ int16_t total_flow - общий (0-6000)
+
+opcodes:
++ 0x0304 - установить общий поток | setMFCTotalFlow(flow) __TODO__
+---
+params:
++ int_t gas - газ (0-2), float part_press - парциальное давление
+
+opcodes:
++ 0x0305 - установить парциальное давление газа | setMFCPartPress(gas, part_press) __TODO__
+---
+params:
++ int_t gas - газ (0-2), int8_t part - доля газа (0-255)
+
+opcodes:
++ 0x0306 - установить долю газа | setMFCPartFlow(gas, part) __TODO__
+
 ## Нагреватель
 params:
-+ int8_t channel: 0-N
 + int16_t value
 
 opcodes:
-+ 0x0401 - установить температуру нагревателя | setHeaterTemp(N1, N2)
++ 0x0401 - установить температуру нагревателя | setHeaterPower(N)
 ---
 params:
-+ int8_t channel: 0-N
++ int16_t value
 
 opcodes:
-+ 0x0402 - включить нагрев| startHeater(N1)
-+ 0x0403 - выключить нагрев| stopHeater(N1)
++ 0x0402 - установить температуру нагревателя для ПИД | setHeaterTempPID(N)
+---
+opcodes:
++ 0x0403 - выключить нагрев | stopHeater()
+---
+params:
++ int8_t mode: 0-1 (0 - по сырой мощности, 1 - по пид регулятору)
+
+opcodes:
++ 0x0404 - включить нагрев | startHeater(mode)
+
 ## Вода
 opcodes:
 + 0x0501 - выключить кулер внешнего контура охлаждения | stopCooler()
